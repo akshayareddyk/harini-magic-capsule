@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Harini’s Magic Memory Capsule — From Akshaya</title>
+<style>
+  :root{
+    --bg1: #060014;
+    --bg2: #1a0033;
+    --accent: #9b6bff;
+    --accent2:#5b3fb6;
+    --glass: rgba(255,255,255,0.04);
+    --card: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, Poppins, "Segoe UI", system-ui, -apple-system, Arial;
+    color: #f2e8ff;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(90,20,120,0.12) 0%, transparent 10%),
+                radial-gradient(900px 400px at 90% 90%, rgba(10,10,40,0.08) 0%, transparent 10%),
+                linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    overflow:hidden;
+  }
+
+  /* star field */
+  .stars {
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.06) 0.5px, transparent 0.6px),
+      radial-gradient(circle at 40% 60%, rgba(255,255,255,0.03) 0.6px, transparent 0.7px),
+      radial-gradient(circle at 80% 30%, rgba(255,255,255,0.04) 0.5px, transparent 0.6px);
+    background-size: 100px 100px, 150px 150px, 120px 120px;
+    z-index:0;
+    opacity:0.9;
+    animation: twinkle 8s linear infinite;
+    pointer-events:none;
+    mix-blend-mode: screen;
+  }
+  @keyframes twinkle {
+    0%{opacity:0.8}
+    50%{opacity:1}
+    100%{opacity:0.8}
+  }
+
+  .container{
+    width:min(980px,96%);
+    max-width:1100px;
+    z-index:10;
+    position:relative;
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:22px;
+    align-items:start;
+  }
+
+  .left{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    padding:28px;
+    box-shadow: 0 10px 40px rgba(7,3,20,0.6);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  .right{
+    position:relative;
+    border-radius:16px;
+    padding:18px;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    justify-content:flex-start;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  header{ display:flex; gap:14px; align-items:center; margin-bottom:12px; }
+  header .logo{
+    width:66px;height:66px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg, rgba(155,107,255,0.15), rgba(91,63,182,0.12));
+    box-shadow: 0 6px 18px rgba(91,63,182,0.12), inset 0 2px 6px rgba(255,255,255,0.03);
+    font-size:30px;
+  }
+  header h1{ margin:0; font-size:1.45rem; color: #e9dbff; letter-spacing:0.3px; }
+  header p{ margin:0; color: #d6c6ff; font-size:0.95rem }
+
+  .intro{ color:#cdbff4; margin-bottom:18px; }
+
+  .mood-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+    gap:14px;
+    margin-bottom:18px;
+  }
+
+  .mood{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+    border:1px solid rgba(255,255,255,0.02);
+    min-height:116px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:8px;
+    position:relative;
+  }
+  .mood:hover{ transform: translateY(-6px); box-shadow: 0 18px 40px rgba(50,10,80,0.25); }
+  .mood .orb{
+    width:64px;height:64px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;
+    box-shadow: inset 0 -6px 20px rgba(255,255,255,0.02);
+  }
+
+  .mood[data-mood="happy"] .orb{ background: radial-gradient(circle,#4b2a6b,#7e3fb3); box-shadow:0 6px 30px rgba(120,66,255,0.15); }
+  .mood[data-mood="sad"] .orb{ background: radial-gradient(circle,#1b365d,#274a82); box-shadow:0 6px 30px rgba(50,90,180,0.12); }
+  .mood[data-mood="angry"] .orb{ background: radial-gradient(circle,#3e0b0b,#8b2b2b); box-shadow:0 6px 30px rgba(200,50,50,0.08); }
+  .mood[data-mood="lost"] .orb{ background: radial-gradient(circle,#2c1560,#6a3fb1); box-shadow:0 6px 30px rgba(110,60,200,0.12); }
+  .mood[data-mood="bored"] .orb{ background: radial-gradient(circle,#5a3fb6,#9b6bff); box-shadow:0 6px 30px rgba(130,90,255,0.12); }
+  .mood[data-mood="magic"] .orb{ background: radial-gradient(circle,#8a78ff,#caa7ff); box-shadow:0 6px 30px rgba(160,110,255,0.12); }
+
+  .mood h3{ margin:0; color:#e5d8ff; font-size:1rem; }
+  .mood p{ margin:0; color:#d1c4ef; font-size:0.86rem; }
+
+  /* right side preview */
+  .preview-card{
+    border-radius:10px;padding:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.02);
+  }
+  .preview-img{
+    width:100%;
+    height:220px;
+    border-radius:10px;
+    overflow:hidden;
+    background:linear-gradient(180deg,#0c0620,#2a1a4a);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .preview-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .preview-caption{ color:#d3c7f7; font-size:0.95rem; min-height:42px; text-align:center; padding:6px; }
+
+  .reveal-area{
+    display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;
+  }
+  .btn{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:0 8px 30px rgba(91,63,182,0.12);
+  }
+  .btn.alt{ background:transparent;color:#d6c6ff;border:1px solid rgba(255,255,255,0.04); }
+
+  .memory-frame{
+    margin-top:12px;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .memory-img{ width:100%; max-height:320px; border-radius:12px; object-fit:cover; box-shadow: 0 12px 40px rgba(30,10,50,0.6); }
+  .memory-text{ font-size:1.05rem; color:#e7ddff; text-align:center; line-height:1.4; min-height:70px; padding:0 8px; }
+
+  .footer{ color:#cfc3ff; font-size:0.95rem; margin-top:12px; text-align:center; }
+
+  .gear{ position:fixed; right:18px; bottom:18px; background:var(--glass); border-radius:12px; padding:8px; cursor:pointer; border:1px solid rgba(255,255,255,0.02); box-shadow:0 12px 30px rgba(0,0,0,0.6); color:#e7ddff; }
+  .badge{ position:absolute; right:12px; top:12px; background:linear-gradient(90deg,#ffffff11,#ffffff05); padding:6px 8px; border-radius:8px; color:#e9dbff; font-weight:700; font-size:12px; }
+
+  @media (max-width:980px){
+    .container{ grid-template-columns: 1fr; padding:10px; }
+    .right{ order:-1 }
+    .preview-img{ height:180px }
+  }
+</style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="left">
+      <header>
+        <div class="logo">💫</div>
+        <div>
+          <h1>Harini’s Magic Memory Capsule</h1>
+          <p>From Akshaya — choose how you feel, and I'll send a memory made for that mood.</p>
+        </div>
+      </header>
+
+      <p class="intro">Hey Harini 💖 — click a mood below. Each mood contains many messages and photos. Every time you reveal one, it won't repeat until you've seen them all.</p>
+
+      <div class="mood-grid" id="moodGrid">
+        <div class="mood" data-mood="happy" id="m-happy">
+          <div class="orb">💖</div>
+          <h3>Happy</h3>
+          <p>Sunny, giggly, tiny celebrations.</p>
+        </div>
+
+        <div class="mood" data-mood="sad" id="m-sad">
+          <div class="orb">🌧️</div>
+          <h3>Sad</h3>
+          <p>Comfort when the sky's gray.</p>
+        </div>
+
+        <div class="mood" data-mood="angry" id="m-angry">
+          <div class="orb">😤</div>
+          <h3>Angry (at me)</h3>
+          <p>Apologies, silly picks, and hugs.</p>
+        </div>
+
+        <div class="mood" data-mood="lost" id="m-lost">
+          <div class="orb">🌙</div>
+          <h3>Lost / Down</h3>
+          <p>Steadying words when you need them.</p>
+        </div>
+
+        <div class="mood" data-mood="bored" id="m-bored">
+          <div class="orb">😂</div>
+          <h3>Bored</h3>
+          <p>Dares, inside jokes, and chaos plans.</p>
+        </div>
+
+        <div class="mood" data-mood="magic" id="m-magic">
+          <div class="orb">💌</div>
+          <h3>Random Magic</h3>
+          <p>Surprises and tiny, quiet wonders.</p>
+        </div>
+      </div>
+
+      <div class="footer">Made with 💌 by Akshaya — open any time</div>
+    </div>
+
+    <div class="right">
+      <div class="preview-card">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+          <div style="color:#e9dbff;font-weight:700">Preview</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn alt" id="musicToggle" title="Toggle ambient music">♪</button>
+            <button class="btn alt" id="resetBtn" title="Reset seen messages">Reset</button>
+          </div>
+        </div>
+
+        <div class="preview-img" id="previewImgWrap">
+          <!-- placeholder initial -->
+          <img id="previewImg" src="" alt="preview" style="display:none" />
+        </div>
+        <div class="preview-caption" id="previewCaption">Pick a mood to preview an image and message</div>
+
+        <div class="reveal-area">
+          <button class="btn" id="chooseMoodBtn" style="display:none">💌 From Aksh</button>
+          <button class="btn alt" id="closePreview" style="display:none">Close</button>
+        </div>
+
+        <div class="memory-frame" id="memoryFrame" style="display:none">
+          <img id="memoryImg" class="memory-img" src="" alt="memory image" />
+          <div id="memoryText" class="memory-text">Your memory will appear here</div>
+          <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%">
+            <button class="btn" id="revealBtn">💌 From Aksh</button>
+            <button class="btn alt" id="anotherBtn">Reveal another</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gear" id="gear">⚙️</div>
+
+<script>
+/* ===========================
+   Data: messages (>=12 per mood)
+   =========================== */
+const MESSAGES = {
+  happy: [
+    "You light up every room you walk into. – your Aksh 💫",
+    "Remember our kitchen dance? I still can't move that well, but I loved it. – your Aksh 💫",
+    "You + pizza + late-night gossip = Perfect night. – your Aksh 💫",
+    "You deserve a parade because you're just that wonderful. – your Aksh 💫",
+    "Your laugh = my favorite song. – your Aksh 💫",
+    "Tiny victories every day — celebrate them. – your Aksh 💫",
+    "You make ordinary moments feel like gold. – your Aksh 💫",
+    "We should make more spontaneous plans. Count me in always. – your Aksh 💫",
+    "You're my favorite partner-in-crime. – your Aksh 💫",
+    "That one inside joke? It still gets me every time. – your Aksh 💫",
+    "You are brilliant and silly and perfectly you. – your Aksh 💫",
+    "I hope today gifts you a thousand little smiles. – your Aksh 💫"
+  ],
+  sad: [
+    "It's okay to be sad. I'm right here — even from a text. – your Aksh 💫",
+    "Breathe. I'll be your warm blanket in text form. – your Aksh 💫",
+    "If you need silence or ranting, I accept both. – your Aksh 💫",
+    "Remember how you climbed out of worse days? You've got this again. – your Aksh 💫",
+    "I keep a mental list of things you do that are quietly amazing. – your Aksh 💫",
+    "Let me be the reason you smile today (even if it's silly). – your Aksh 💫",
+    "You don’t always have to be okay. You're allowed to rest. – your Aksh 💫",
+    "If tears help, cry. If hugs help, I have imaginary ones ready. – your Aksh 💫",
+    "I wish I could be there right now — for now, this note will have to do. – your Aksh 💫",
+    "You are loved, fiercely and exactly as you are. – your Aksh 💫",
+    "I remember your strengths when you forget them. – your Aksh 💫",
+    "When it rains, we can dance — or stay under a blanket. Your call. – your Aksh 💫"
+  ],
+  angry: [
+    "If I'm the target — I'm sorry. I mess up, but I never forget you matter. – your Aksh 💫",
+    "I'll bring extra ice cream and awkward apologies. Acceptable? – your Aksh 💫",
+    "I know I can be a dork. I'm sorry and I love you. – your Aksh 💫",
+    "Take all the space you need; I'll wait here, no pressure. – your Aksh 💫",
+    "If I hurt you, I want to learn and be better. I care so much. – your Aksh 💫",
+    "One step at a time. Let me make amends slowly if you want. – your Aksh 💫",
+    "I miss you even when we're upset. That doesn't vanish. – your Aksh 💫",
+    "We have history — important enough to fix this. – your Aksh 💫",
+    "Let's roast me together as penance; you deserve fun, not anger. – your Aksh 💫",
+    "I'll trade you a really bad joke for a small smile. – your Aksh 💫",
+    "You can say everything you need — I'm listening. – your Aksh 💫",
+    "You matter more than my ego. I’m sorry if I let it come first. – your Aksh 💫"
+  ],
+  lost: [
+    "If everything feels fuzzy, start by breathing. One breath at a time. – your Aksh 💫",
+    "You are allowed to not know. Permission granted forever. – your Aksh 💫",
+    "Even lost roads become stories later — trust your steps. – your Aksh 💫",
+    "Take the day to do nothing. I promise tomorrow won't judge you. – your Aksh 💫",
+    "You have survived so much — this is just a chapter. – your Aksh 💫",
+    "I believe in you when you don't. Lean on me, always. – your Aksh 💫",
+    "This feeling is temporary. Your sparkle is not. – your Aksh 💫",
+    "If you need a plan, I can make a silly one with you. – your Aksh 💫",
+    "You're allowed to change your mind and your path. – your Aksh 💫",
+    "Small steps, tiny wins. We'll celebrate each one. – your Aksh 💫",
+    "You are not broken. You're learning to be more you. – your Aksh 💫",
+    "Always give you a shoulder to lie 💫 – your Aksh 💫"
+  ],
+  bored: [
+    "Dare: Send a voice note saying 'I am the ruler of pancakes.' – your Aksh 💫",
+    "Remember the time we tried to bake and almost set the oven on fire? Let’s do it again. – your Aksh 💫",
+    "Challenge: Find something blue in the room and make a silly story about it. – your Aksh 💫",
+    "We should invent our own handshake and practice it on video. – your Aksh 💫",
+    "I nominate today for irresponsible ice-cream choices. Join? – your Aksh 💫",
+    "If you say a nonsense word right now, I will reward you with a meme. – your Aksh 💫",
+    "Let's plan a 3-hour adventure: snacks, a random playlist, and nowhere to be. – your Aksh 💫",
+    "You make even the quiet days feel like potential. – your Aksh 💫",
+    "Send me one emoji that explains today's vibe. I'll reply with one that makes no sense. – your Aksh 💫",
+    "We have too many inside jokes — time to add another. – your Aksh 💫",
+    "Remember when I downloaded Bumble just because I was bored and ended up doing the most random stuff? Yeah, that kind of day again 😭 – your Aksh 💫",
+    "Currently so bored I might just start narrating my life like it’s a documentary 🎙️ – your Aksh 💫"
+  ],
+  magic: [
+    "Remember the day we got lost and found the best tea shop? I keep that day like a gem. – your Aksh 💫",
+    "You are my favorite spontaneous decision. – your Aksh 💫",
+    "A tiny secret: I think about our silly conversations when I need to smile. – your Aksh 💫",
+    "One day we'll laugh at this very moment years from now. I can't wait. – your Aksh 💫",
+    "You once taught me how to be softer. Thank you for that. – your Aksh 💫",
+    "Here’s a promise: more midnight talks, always. – your Aksh 💫",
+    "I carry a small pocket of your friendship with me. – your Aksh 💫",
+    "You are a story I love re-reading. – your Aksh 💫",
+    "If we wrote a movie, you'd be the best character. – your Aksh 💫",
+    "You make ordinary days feel like presents. – your Aksh 💫",
+    "Some days just have this unexplainable glow — like the world pressed unpause for a little magic ✨ – your Aksh 💫",
+    "Didn’t plan anything, didn’t expect anything, and somehow it turned out exactly right. 🌙 – your Aksh 💫"
+  ],
+  final: [
+    "Plot twist: even I didn’t see this one coming 👀✨ – your Aksh 💫",
+    "Sometimes the best endings don’t feel like endings at all — just new stories starting quietly. – your Aksh 💫",
+    "You’ve found every piece of my story — keep it in your pocket forever. Love, Akshaya. – your Aksh 💫",
+    "Thank you for being my person. – your Aksh 💫",
+    "If I could gift you the sky, I would. But for now: this. – your Aksh 💫",
+    "For all our future adventures — I'm already excited. – your Aksh 💫",
+    "You’re the kind of friend songs are written about. – your Aksh 💫",
+    "Keep this as a pocket of courage for rainy days. – your Aksh 💫",
+    "Every time I think of you, I find something to smile about. – your Aksh 💫",
+    "This is not the end — only a lovely chapter break. – your Aksh 💫",
+    "I'll save the best memories for you when you need them most. – your Aksh 💫",
+    "You are home to me. – your Aksh 💫"
+  ]
+};
+
+/* ===========================
+   Images mapping (use your local files in images/)
+   Two images for happy, bored, random, final. One for sad, angry, lost.
+   =========================== */
+const IMAGES = {
+  happy: ["images/happy1.jpg","images/happy2.jpg"],
+  sad:   ["images/sad.jpg"],
+  angry: ["images/angry.jpg"],
+  lost:  ["images/lostdown.jpg"],
+  bored: ["images/bored1.jpg","images/bored2.jpg"],
+  magic: ["images/random1.jpg","images/random2.jpg"],
+  final: ["images/final1.jpg","images/final2.jpg"]
+};
+
+/* captions for specific images (you gave a few) */
+const IMAGE_CAPTIONS = {
+  "images/happy2.jpg": "First selfie 😄 – by your Aksh 💌",
+  "images/angry.jpg": "chusi navukoni kopam chalarchuko 😤💖 – by your Aksh 💌",
+  "images/lostdown.jpg": "Always give you a shoulder to lie 💫 – by your Aksh 💌",
+  "images/bored1.jpg": "Chaos story starter — remember? 😜 – by your Aksh 💌",
+  "images/bored2.jpg": "Bumble-era chaos, lol 😭 – by your Aksh 💌"
+};
+
+/* persistent keys */
+const KEY_PREFIX = 'harini_capsule_v3_';
+function keyFor(mood){ return KEY_PREFIX + 'seen_' + mood; }
+function keyAllFinished(){ return KEY_PREFIX + 'all_finished'; }
+
+/* helpers to manage seen messages (persist across reloads) */
+function getSeen(mood){ try{ const r=localStorage.getItem(keyFor(mood)); return r?JSON.parse(r):[] }catch(e){return[]} }
+function saveSeen(mood,arr){ localStorage.setItem(keyFor(mood), JSON.stringify(arr)); }
+function randomUnseen(mood){
+  const pool = MESSAGES[mood] || [];
+  const seen = getSeen(mood);
+  if(seen.length >= pool.length) return null;
+  const avail = pool.filter(m=> !seen.includes(m));
+  const choice = avail[Math.floor(Math.random()*avail.length)];
+  seen.push(choice);
+  saveSeen(mood,seen);
+  return choice;
+}
+
+/* UI wiring */
+const moodElements = document.querySelectorAll('.mood');
+const previewImg = document.getElementById('previewImg');
+const previewCaption = document.getElementById('previewCaption');
+const previewWrap = document.getElementById('previewImgWrap');
+const chooseMoodBtn = document.getElementById('chooseMoodBtn');
+const closePreview = document.getElementById('closePreview');
+
+const memoryFrame = document.getElementById('memoryFrame');
+const memoryImg = document.getElementById('memoryImg');
+const memoryText = document.getElementById('memoryText');
+const revealBtn = document.getElementById('revealBtn');
+const anotherBtn = document.getElementById('anotherBtn');
+
+const resetBtn = document.getElementById('resetBtn');
+const musicToggle = document.getElementById('musicToggle');
+
+let activeMood = null;
+let activeImageList = [];
+let activeImgIndex = 0;
+
+/* mood click -> preview selected mood (will show image and enable reveal) */
+document.querySelectorAll('.mood').forEach(el=>{
+  el.addEventListener('click', ()=> {
+    const mood = el.dataset.mood;
+    openMood(mood);
+  });
+});
+
+function openMood(mood){
+  activeMood = mood;
+  activeImageList = IMAGES[mood] ? [...IMAGES[mood]] : [];
+  activeImgIndex = 0;
+  // show preview image if exists
+  if(activeImageList.length>0){
+    previewImg.src = activeImageList[activeImgIndex];
+    previewImg.style.display = 'block';
+    previewCaption.textContent = IMAGE_CAPTIONS[activeImageList[activeImgIndex]] || `Photos from "${mood}"`;
+  } else {
+    previewImg.style.display = 'none';
+    previewCaption.textContent = `No photos yet for "${mood}".`;
+  }
+  chooseMoodBtn.style.display = 'inline-block';
+  closePreview.style.display = 'inline-block';
+  memoryFrame.style.display = 'none';
+}
+
+/* preview controls */
+chooseMoodBtn.addEventListener('click', ()=> {
+  showMemoryForMood(activeMood);
+});
+closePreview.addEventListener('click', ()=> {
+  activeMood = null;
+  previewImg.style.display='none';
+  previewCaption.textContent = 'Pick a mood to preview an image and message';
+  chooseMoodBtn.style.display='none';
+  closePreview.style.display='none';
+  memoryFrame.style.display='none';
+});
+
+/* image nav on preview: clicking preview cycles images */
+previewWrap.addEventListener('click', ()=>{
+  if(!activeImageList || activeImageList.length===0) return;
+  activeImgIndex = (activeImgIndex+1) % activeImageList.length;
+  previewImg.src = activeImageList[activeImgIndex];
+  previewCaption.textContent = IMAGE_CAPTIONS[activeImageList[activeImgIndex]] || `Photos from "${activeMood}"`;
+});
+
+/* show memory modal area for current mood */
+function showMemoryForMood(mood){
+  if(!mood) return;
+  memoryFrame.style.display = 'flex';
+  // reveal first unseen automatically
+  revealForMood(mood);
+}
+
+/* reveal logic: show image (random from mood) + a random unseen message */
+function revealForMood(mood){
+  if(!mood) return;
+  // image pick: pick randomly among images for mood
+  const imgs = IMAGES[mood] || [];
+  let chosenImg = imgs.length ? imgs[Math.floor(Math.random()*imgs.length)] : '';
+  // text pick: unseen
+  const msg = randomUnseen(mood);
+  if(msg === null){
+    // exhausted messages for this mood
+    memoryText.innerHTML = `You've read all messages in <strong>${capitalize(mood)}</strong>.<br><br><em>Special note: "You've found so many bits of our story — I love you." – your Aksh 💫</em>`;
+  } else {
+    memoryText.textContent = msg;
+  }
+  if(chosenImg){
+    memoryImg.src = chosenImg;
+    memoryImg.style.display = 'block';
+    const cap = IMAGE_CAPTIONS[chosenImg] || '';
+    previewCaption.textContent = cap || `Photo from ${mood}`;
+  } else {
+    memoryImg.style.display = 'none';
+    previewCaption.textContent = '';
+  }
+  highlightCompletedMoods();
+  checkAllFinished();
+}
+
+/* buttons wiring */
+revealBtn.addEventListener('click', ()=> revealForMood(activeMood));
+anotherBtn.addEventListener('click', ()=> revealForMood(activeMood));
+
+/* reset seen messages */
+resetBtn.addEventListener('click', ()=>{
+  if(!confirm('Reset all seen messages? This will let you see everything again.')) return;
+  Object.keys(MESSAGES).forEach(m=> localStorage.removeItem(keyFor(m)));
+  localStorage.removeItem(keyAllFinished());
+  alert('All messages have been reset.');
+  highlightCompletedMoods();
+});
+
+/* highlight completed moods with a small badge */
+function highlightCompletedMoods(){
+  document.querySelectorAll('.mood').forEach(el=>{
+    const mood = el.dataset.mood;
+    const seen = getSeen(mood).length;
+    const total = (MESSAGES[mood]||[]).length;
+    let badge = el.querySelector('.badge');
+    if(seen >= total){
+      if(!badge){
+        badge = document.createElement('div');
+        badge.className = 'badge';
+        badge.textContent = '✓ done';
+        el.appendChild(badge);
+      }
+    } else {
+      if(badge) badge.remove();
+    }
+  });
+}
+
+/* check all moods finished */
+function checkAllFinished(){
+  const moods = Object.keys(MESSAGES);
+  const allDone = moods.every(m=> getSeen(m).length >= (MESSAGES[m]||[]).length);
+  if(allDone){
+    localStorage.setItem(keyAllFinished(), '1');
+    // show a gentle final unlock message
+    memoryText.innerHTML = `<strong>You found every little piece of this capsule! ✨</strong><br><br><em>"You’ve found every piece of my story — keep it in your pocket forever. Love, Akshaya." – your Aksh 💫</em>`;
+  }
+}
+
+/* helper */
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* music: simple ambient pad created with WebAudio (no external file) */
+let audioCtx = null;
+let padGain = null;
+let padOsc1 = null;
+let padOsc2 = null;
+let padPlaying = false;
+
+musicToggle.addEventListener('click', async ()=>{
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    padGain = audioCtx.createGain();
+    padGain.gain.value = 0.0;
+    padGain.connect(audioCtx.destination);
+
+    // two detuned oscillators for soft pad
+    padOsc1 = audioCtx.createOscillator();
+    padOsc2 = audioCtx.createOscillator();
+    padOsc1.type='sine';
+    padOsc2.type='sine';
+    padOsc1.frequency.value = 220; // A3
+    padOsc2.frequency.value = 277; // C#4
+    // create slow LFO to modulate gain for gentle swell
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.07;
+    lfoGain.gain.value = 0.2;
+    lfo.connect(lfoGain);
+    lfoGain.connect(padGain.gain);
+
+    // connect
+    padOsc1.connect(padGain);
+    padOsc2.connect(padGain);
+    padOsc1.start();
+    padOsc2.start();
+    lfo.start();
+  }
+
+  if(!padPlaying){
+    padGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.5);
+    padPlaying = true;
+    musicToggle.textContent = '♫';
+  } else {
+    padGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.5);
+    padPlaying = false;
+    musicToggle.textContent = '♪';
+  }
+});
+
+/* init highlight on load */
+window.addEventListener('load', ()=> {
+  highlightCompletedMoods();
+});
+
+/* accessibility: keyboard reveal when pressing space or Enter on reveal button */
+revealBtn.addEventListener('keydown', (e)=> {
+  if(e.key === 'Enter' || e.key === ' ') revealForMood(activeMood);
+});
+
+/* allow replacing images via console if desired:
+   window.setImages('happy', ['images/new1.jpg','images/new2.jpg']);
+*/
+window.setImages = function(mood, arr){
+  IMAGES[mood] = arr;
+}
+
+/* end of script */
+</script>
+</body>
+</html>
